@@ -1,0 +1,216 @@
+openapi: 3.0.4
+info:
+  title: CRUD mascotas
+  description: CRUD de mascotas de AdoptMe
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080/
+
+components:
+  schemas:
+    Pet:
+      type: object
+      properties:
+        _id: 
+          type: string
+          description: id autogenerado por MongoDB
+        name:
+          type: string
+          description: Nombre de la mascota
+        specie: 
+          type: string
+          decription: Especie de la mascota
+        adopted:
+          type: boolean
+          description: Informa si la mascota fue adoptada o no. Por default, es false
+        owner:
+          type: object
+          description: Usuario que adopto la mascota. Por default, es null
+        __v:
+          type: number
+          description: Version del documento
+
+      example:
+        _id: "698368f58aa118269a2e7363"
+        name: Toto
+        specie: Gato
+        adopted: false
+        owner: null
+        __v:0
+
+    CreatePet:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Nombre de la mascota
+        specie: 
+          type: string
+          decription: Especie de la mascota
+      example:
+          name: Toto
+          specie: Gato
+
+
+    Updatepet:
+      type: object
+      description: Caracteristicas que se pueden modificar del mascota
+      properties:
+        name:
+          type: string
+          description: Nombre de la mascota
+        specie: 
+          type: string
+          decription: Especie de la mascota
+        adopted:
+          type: boolean
+          description: Informa si la mascota fue adoptada o no. Por default, es false
+        owner:
+          type: object
+          description: Usuario que adoptó la mascota. Por default, es null
+
+
+paths:
+  /api/pet:
+    get:
+      summary: Devuelve una lista de mascotas
+      responses:
+        "200":
+          description: un JSON con un array de objetos con informacion de las mascotas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  payload:
+                  type: array
+                  items:
+                    $ref:"#/components/schemas/Pet"
+/api/pet/{id}:
+get:
+  summary: Devuelve un mascota a raiz del id
+  tags:
+    - pets
+  parameters:
+          - name: id
+            in: path
+            required: true
+            description: Id del mascota
+            schema:
+              type: string
+  responses:
+    200:
+      description: Devuelve un mascota por el id
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              status:
+                type: string
+                example: success
+              payload:
+                $ref: '#/components/schemas/Pet'
+    400:
+      description: No se pudo encontrar este mascota
+
+/api/pet:
+  post:
+    summary: Crea/Registra una nueva mascota
+    tags:
+      - Pets
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref:'#/components/schemas/CreatePet'
+    responses:
+      200:
+        description: Devuelve un objeto con la infomarcion de la mascota creada
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  example: success
+                payload:
+                  $ref: '#/components/schemas/Pet'
+      400:
+        description: Bad Request. Usualmente ocasionado por falta de informacion a la hora de registrar una mascota
+
+      500:
+        description: Error interno del servido, usualmente ocasionado por un fallo en la conexión con la base de datos
+
+/api/pet/{id}:
+  put:
+    parameters:
+            - name: id
+              in: path
+              required: true
+              description: Id de la mascota
+              schema:
+                type: string
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref:'#/components/schemas/UpdatePet'
+    responses:
+      200:
+        description: Devuelve un objeto con la infomarcion de la mascota actualizada
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  example: success
+                payload:
+                  $ref: '#/components/schemas/Pet'
+      400:
+        description: Bad Request. Comunmente ocasionado por tratar de cambiar una caracteristica que no existe 
+                     o que no se puede cambiar
+      500:
+        description: Error interno del servido, usualmente ocasionado por un fallo en la conexión con la base de datos
+
+/api/pet/{id}:
+  delete:
+    parameters:
+            - name: id
+              in: path
+              required: true
+              description: Id del mascota
+              schema:
+                type: string
+    responses:
+      200:
+        description: Devuelve un array con todas las mascotas
+        content:
+          application/json:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  payload:
+                  type: array
+                  items:
+                    $ref:"#/components/schemas/Pet"
+      400:
+        description: Bad Request. Normalmente causado por un id invalido
+      500:
+        description: Error interno del servido, usualmente ocasionado por un fallo en la conexión con la base de datos
+
+
+            
